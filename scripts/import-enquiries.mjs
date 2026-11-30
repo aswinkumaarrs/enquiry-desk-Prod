@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import sql from "mssql/msnodesqlv8.js";
+import sql from "mssql";
 import { parse } from "csv-parse/sync";
 
 const fields = [

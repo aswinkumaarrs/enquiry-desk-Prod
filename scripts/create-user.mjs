@@ -1,4 +1,4 @@
-import sql from "mssql/msnodesqlv8.js";
+import sql from "mssql";
 import { createPasswordHash } from "../src/lib/password-hash.server.mjs";
 
 function promptHidden(label) {
