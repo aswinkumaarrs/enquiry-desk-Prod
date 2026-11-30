@@ -1,0 +1,13 @@
+services:
+  aries-app:
+    build: .
+    container_name: aries-app
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3000
+    restart: unless-stopped
