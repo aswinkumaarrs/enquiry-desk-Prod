@@ -14,22 +14,27 @@ function getConfig(): sql.config {
   }
 
   return {
-    server,
-    port: Number(process.env["SQLSERVER_PORT"] || 1433),
-    database,
-    user,
-    password,
-    pool: {
-      min: 0,
-      max: 10,
-      idleTimeoutMillis: 30000,
-    },
-    options: {
+  server,
+  port: Number(process.env["SQLSERVER_PORT"] || 1433),
+  database,
+  user,
+  password,
+
+  connectionTimeout: 30000,
+  requestTimeout: 30000,
+
+  pool: {
+    min: 0,
+    max: 10,
+    idleTimeoutMillis: 30000,
+  },
+
+  options: {
     encrypt: true,
     trustServerCertificate: false,
     useUTC: false,
-    },
-  };
+  },
+};
 }
 
 export async function getDatabase(): Promise<sql.ConnectionPool> {
