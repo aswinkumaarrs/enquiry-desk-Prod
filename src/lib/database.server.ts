@@ -25,10 +25,10 @@ function getConfig(): sql.config {
       idleTimeoutMillis: 30000,
     },
     options: {
-      encrypt: false,
-      trustServerCertificate: true,
-      useUTC: false,
-    },
+  encrypt: true,
+  trustServerCertificate: false,
+  useUTC: false,
+},,
   };
 }
 
