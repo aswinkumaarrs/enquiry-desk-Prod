@@ -17,6 +17,11 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
+const accountRequestHref = `mailto:aswinkumaarrs@gmail.com?${new URLSearchParams({
+  subject: "Enquiry Desk account request",
+  body: "Please create an Enquiry Desk account for me.\n\nName:\nWork email:\n",
+})}`;
+
 function AuthPage() {
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
@@ -114,6 +119,9 @@ function AuthPage() {
               {isSubmitting ? "Signing in..." : "Sign in"}
             </Button>
           </form>
+          <Button asChild className="w-full" variant="outline">
+            <a href={accountRequestHref}>Request an account</a>
+          </Button>
           {error && (
             <p role="alert" className="rounded-md bg-overdue-soft px-3 py-2 text-sm text-overdue">
               {error}

@@ -48,8 +48,12 @@ function promptHidden(label) {
 function getDatabaseConfig() {
   const serverValue = process.env["SQLSERVER_SERVER"];
   const database = process.env["SQLSERVER_DATABASE"];
-  if (!serverValue || !database) {
-    throw new Error("Set SQLSERVER_SERVER and SQLSERVER_DATABASE in .env");
+  const user = process.env["SQLSERVER_USER"];
+  const password = process.env["SQLSERVER_PASSWORD"];
+  if (!serverValue || !database || !user || !password) {
+    throw new Error(
+      "Set SQLSERVER_SERVER, SQLSERVER_DATABASE, SQLSERVER_USER, and SQLSERVER_PASSWORD in .env",
+    );
   }
 
   const [server, instanceName] = serverValue.split("\\", 2);
@@ -67,12 +71,12 @@ function getDatabaseConfig() {
   return {
     server,
     database,
-    driver: "ODBC Driver 18 for SQL Server",
+    user,
+    password,
     ...(port === undefined ? {} : { port }),
     options: {
       encrypt: process.env["SQLSERVER_ENCRYPT"] === "true",
       trustServerCertificate: process.env["SQLSERVER_TRUST_SERVER_CERTIFICATE"] === "true",
-      trustedConnection: true,
       ...(instanceName ? { instanceName } : {}),
     },
   };

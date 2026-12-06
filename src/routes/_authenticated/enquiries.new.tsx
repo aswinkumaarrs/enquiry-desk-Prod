@@ -25,7 +25,10 @@ function NewEnquiry() {
   return (
     <div className="space-y-6">
       <div>
-        <Link to="/dashboard" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
+        <Link
+          to="/dashboard"
+          className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+        >
           <ArrowLeft className="size-3" /> Dashboard
         </Link>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight">New enquiry</h1>

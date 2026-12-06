@@ -175,7 +175,9 @@
   padding: 0.5rem 0.75rem;
   font-size: 0.875rem;
   outline: none;
-  transition: border-color 120ms, box-shadow 120ms;
+  transition:
+    border-color 120ms,
+    box-shadow 120ms;
   &:focus {
     border-color: var(--signal);
     box-shadow: 0 0 0 3px color-mix(in oklab, var(--signal) 18%, transparent);
@@ -186,8 +188,13 @@
 }
 
 @keyframes pulse-dot {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
 }
 
 @utility pulse-dot {

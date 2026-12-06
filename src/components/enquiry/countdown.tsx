@@ -46,7 +46,10 @@ export function Countdown({
         </span>
       </div>
       <div className={cn("h-1 w-full overflow-hidden rounded-full", t.bg)}>
-        <div className={cn("h-full rounded-full transition-all", t.bar)} style={{ width: `${used * 100}%` }} />
+        <div
+          className={cn("h-full rounded-full transition-all", t.bar)}
+          style={{ width: `${used * 100}%` }}
+        />
       </div>
     </div>
   );
@@ -55,7 +58,13 @@ export function Countdown({
 export function UrgencyTag({ urgency }: { urgency: Urgency }) {
   const t = tone[urgency];
   return (
-    <span className={cn("inline-flex items-center rounded-sm px-1.5 py-0.5 text-[11px] font-medium", t.bg, t.text)}>
+    <span
+      className={cn(
+        "inline-flex items-center rounded-sm px-1.5 py-0.5 text-[11px] font-medium",
+        t.bg,
+        t.text,
+      )}
+    >
       {URGENCY_LABEL[urgency]}
     </span>
   );

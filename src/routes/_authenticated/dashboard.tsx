@@ -17,7 +17,10 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
       { title: "Dashboard — Enquiry Desk" },
       { name: "description", content: "Open enquiries sorted by deadline with live countdowns." },
       { property: "og:title", content: "Dashboard — Enquiry Desk" },
-      { property: "og:description", content: "Open enquiries sorted by deadline with live countdowns." },
+      {
+        property: "og:description",
+        content: "Open enquiries sorted by deadline with live countdowns.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -53,7 +56,8 @@ function Dashboard() {
     if (filter !== "open" && filter !== "all" && e.urgency !== filter) return false;
     if (status && e.status !== status) return false;
     if (q) {
-      const hay = `${e.reference} ${e.client_company} ${e.project_title} ${e.contact_name ?? ""}`.toLowerCase();
+      const hay =
+        `${e.reference} ${e.client_company} ${e.project_title} ${e.contact_name ?? ""}`.toLowerCase();
       if (!hay.includes(q.toLowerCase())) return false;
     }
     return true;
@@ -100,7 +104,9 @@ function Dashboard() {
             >
               {active && <span className="absolute inset-x-0 top-0 h-0.5 bg-signal" />}
               <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                {t.tone && <span className={cn("size-1.5 rounded-full", urgencyTone(t.tone).bar)} />}
+                {t.tone && (
+                  <span className={cn("size-1.5 rounded-full", urgencyTone(t.tone).bar)} />
+                )}
                 {t.label}
               </span>
               <span className="tabular mt-2 block text-2xl font-medium">{t.value}</span>
@@ -120,15 +126,24 @@ function Dashboard() {
               onChange={(e) => setQ(e.target.value)}
             />
           </div>
-          <select className="field w-auto" value={status} onChange={(e) => setStatus(e.target.value)}>
+          <select
+            className="field w-auto"
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+          >
             <option value="">All statuses</option>
             {STATUSES.map((s) => (
-              <option key={s.value} value={s.value}>{s.label}</option>
+              <option key={s.value} value={s.value}>
+                {s.label}
+              </option>
             ))}
           </select>
           <button
             onClick={() => setFilter("all")}
-            className={cn("text-xs text-muted-foreground hover:text-foreground", filter === "all" && "text-foreground underline underline-offset-4")}
+            className={cn(
+              "text-xs text-muted-foreground hover:text-foreground",
+              filter === "all" && "text-foreground underline underline-offset-4",
+            )}
           >
             Show all
           </button>
@@ -141,8 +156,18 @@ function Dashboard() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border text-left">
-                  {["Ref", "Client / project", "Received", "Deadline", "Time left", "Status", ""].map((h) => (
-                    <th key={h} className="eyebrow px-4 py-2.5 font-normal">{h}</th>
+                  {[
+                    "Ref",
+                    "Client / project",
+                    "Received",
+                    "Deadline",
+                    "Time left",
+                    "Status",
+                    "",
+                  ].map((h) => (
+                    <th key={h} className="eyebrow px-4 py-2.5 font-normal">
+                      {h}
+                    </th>
                   ))}
                 </tr>
               </thead>
@@ -156,10 +181,14 @@ function Dashboard() {
                       e.urgency === "overdue" && "bg-overdue-soft/40",
                     )}
                   >
-                    <td className="tabular whitespace-nowrap px-4 py-3 text-xs text-muted-foreground">{e.reference}</td>
+                    <td className="tabular whitespace-nowrap px-4 py-3 text-xs text-muted-foreground">
+                      {e.reference}
+                    </td>
                     <td className="px-4 py-3">
                       <div className="font-medium">{e.client_company}</div>
-                      <div className="max-w-sm truncate text-xs text-muted-foreground">{e.project_title}</div>
+                      <div className="max-w-sm truncate text-xs text-muted-foreground">
+                        {e.project_title}
+                      </div>
                     </td>
                     <td className="tabular whitespace-nowrap px-4 py-3 text-xs text-muted-foreground">
                       {format(new Date(e.received_on), "dd MMM")}
@@ -168,9 +197,16 @@ function Dashboard() {
                       {format(new Date(e.deadline), "dd MMM, HH:mm")}
                     </td>
                     <td className="px-4 py-3">
-                      <Countdown deadline={e.deadline} receivedOn={e.received_on} status={e.status} now={now} />
+                      <Countdown
+                        deadline={e.deadline}
+                        receivedOn={e.received_on}
+                        status={e.status}
+                        now={now}
+                      />
                     </td>
-                    <td className="px-4 py-3"><StatusPill status={e.status} /></td>
+                    <td className="px-4 py-3">
+                      <StatusPill status={e.status} />
+                    </td>
                     <td className="px-4 py-3 text-right">
                       <Button
                         size="sm"
@@ -199,9 +235,13 @@ function Dashboard() {
 function EmptyState({ hasAny }: { hasAny: boolean }) {
   return (
     <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-      <p className="text-sm font-medium">{hasAny ? "Nothing matches this view" : "No enquiries logged yet"}</p>
+      <p className="text-sm font-medium">
+        {hasAny ? "Nothing matches this view" : "No enquiries logged yet"}
+      </p>
       <p className="max-w-xs text-sm text-muted-foreground">
-        {hasAny ? "Try another filter or clear the search." : "When an enquiry lands in Outlook, add it here to start the deadline clock."}
+        {hasAny
+          ? "Try another filter or clear the search."
+          : "When an enquiry lands in Outlook, add it here to start the deadline clock."}
       </p>
       {!hasAny && (
         <Button asChild variant="signal" size="sm" className="mt-2">

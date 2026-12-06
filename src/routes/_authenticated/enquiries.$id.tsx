@@ -2,7 +2,17 @@ import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-ro
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { format, formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
-import { ArrowLeft, Copy, FolderOpen, Mail, MapPin, Pencil, Phone, Trash2, User } from "lucide-react";
+import {
+  ArrowLeft,
+  Copy,
+  FolderOpen,
+  Mail,
+  MapPin,
+  Pencil,
+  Phone,
+  Trash2,
+  User,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { deleteEnquiry, updateEnquiryStatus } from "@/lib/server-functions";
 import { enquiryQuery, STATUSES, type EnquiryStatus } from "@/lib/enquiries";
@@ -16,9 +26,15 @@ export const Route = createFileRoute("/_authenticated/enquiries/$id")({
   head: () => ({
     meta: [
       { title: "Enquiry details — Enquiry Desk" },
-      { name: "description", content: "Client details, project scope, deadline and documents for this enquiry." },
+      {
+        name: "description",
+        content: "Client details, project scope, deadline and documents for this enquiry.",
+      },
       { property: "og:title", content: "Enquiry details — Enquiry Desk" },
-      { property: "og:description", content: "Client details, project scope, deadline and documents for this enquiry." },
+      {
+        property: "og:description",
+        content: "Client details, project scope, deadline and documents for this enquiry.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -30,7 +46,9 @@ export const Route = createFileRoute("/_authenticated/enquiries/$id")({
   notFoundComponent: () => (
     <div className="py-20 text-center">
       <p className="text-sm font-medium">This enquiry no longer exists.</p>
-      <Link to="/dashboard" className="mt-3 inline-block text-sm underline underline-offset-4">Back to dashboard</Link>
+      <Link to="/dashboard" className="mt-3 inline-block text-sm underline underline-offset-4">
+        Back to dashboard
+      </Link>
     </div>
   ),
   component: EnquiryDetail,
@@ -74,7 +92,10 @@ function EnquiryDetail() {
   return (
     <div className="space-y-6">
       <div>
-        <Link to="/dashboard" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
+        <Link
+          to="/dashboard"
+          className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+        >
           <ArrowLeft className="size-3" /> Dashboard
         </Link>
         <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
@@ -88,7 +109,9 @@ function EnquiryDetail() {
           </div>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" asChild>
-              <Link to="/enquiries/edit/$id" params={{ id }}><Pencil /> Edit</Link>
+              <Link to="/enquiries/edit/$id" params={{ id }}>
+                <Pencil /> Edit
+              </Link>
             </Button>
             <Button variant="ghost" size="sm" onClick={remove} aria-label="Delete enquiry">
               <Trash2 />
@@ -106,9 +129,18 @@ function EnquiryDetail() {
                 icon={<Mail />}
                 label="Email"
                 value={e.contact_email}
-                href={e.contact_email ? `mailto:${e.contact_email}?subject=${encodeURIComponent(`${e.reference} — ${e.project_title}`)}` : undefined}
+                href={
+                  e.contact_email
+                    ? `mailto:${e.contact_email}?subject=${encodeURIComponent(`${e.reference} — ${e.project_title}`)}`
+                    : undefined
+                }
               />
-              <Item icon={<Phone />} label="Phone" value={e.contact_phone} href={e.contact_phone ? `tel:${e.contact_phone}` : undefined} />
+              <Item
+                icon={<Phone />}
+                label="Phone"
+                value={e.contact_phone}
+                href={e.contact_phone ? `tel:${e.contact_phone}` : undefined}
+              />
               <Item icon={<MapPin />} label="Location" value={e.client_location} />
             </dl>
           </Panel>
@@ -132,7 +164,13 @@ function EnquiryDetail() {
           <div className="sheet p-5">
             <p className="eyebrow">Time remaining</p>
             <div className="mt-3">
-              <Countdown deadline={e.deadline} receivedOn={e.received_on} status={e.status} now={now} size="lg" />
+              <Countdown
+                deadline={e.deadline}
+                receivedOn={e.received_on}
+                status={e.status}
+                now={now}
+                size="lg"
+              />
             </div>
             <dl className="mt-5 space-y-2 border-t border-border pt-4 text-sm">
               <Row label="Received" value={format(new Date(e.received_on), "dd MMM yyyy")} />
@@ -163,9 +201,15 @@ function EnquiryDetail() {
             <p className="eyebrow">Documents</p>
             {e.document_path ? (
               <>
-                <p className="tabular mt-3 break-all rounded-sm bg-muted px-2 py-1.5 text-xs">{e.document_path}</p>
+                <p className="tabular mt-3 break-all rounded-sm bg-muted px-2 py-1.5 text-xs">
+                  {e.document_path}
+                </p>
                 <div className="mt-3 flex gap-2">
-                  <Button variant="signal" className="flex-1" onClick={() => openDocumentFolder(e.document_path)}>
+                  <Button
+                    variant="signal"
+                    className="flex-1"
+                    onClick={() => openDocumentFolder(e.document_path)}
+                  >
                     <FolderOpen /> Open document folder
                   </Button>
                   <Button
@@ -184,13 +228,20 @@ function EnquiryDetail() {
             ) : (
               <div className="mt-3 text-sm text-muted-foreground">
                 No folder saved.{" "}
-                <Link to="/enquiries/edit/$id" params={{ id }} className="text-foreground underline underline-offset-4">Add one</Link>
+                <Link
+                  to="/enquiries/edit/$id"
+                  params={{ id }}
+                  className="text-foreground underline underline-offset-4"
+                >
+                  Add one
+                </Link>
               </div>
             )}
           </div>
 
           <p className="px-1 text-xs text-muted-foreground">
-            Logged by {e.created_by_email ?? "a teammate"} · updated {formatDistanceToNow(new Date(e.updated_at), { addSuffix: true })}
+            Logged by {e.created_by_email ?? "a teammate"} · updated{" "}
+            {formatDistanceToNow(new Date(e.updated_at), { addSuffix: true })}
           </p>
         </aside>
       </div>
@@ -207,14 +258,34 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Item({ icon, label, value, href }: { icon: ReactNode; label: string; value: string | null; href?: string | undefined }) {
+function Item({
+  icon,
+  label,
+  value,
+  href,
+}: {
+  icon: ReactNode;
+  label: string;
+  value: string | null;
+  href?: string | undefined;
+}) {
   return (
     <div className="flex gap-3">
       <span className="mt-0.5 text-muted-foreground [&_svg]:size-4">{icon}</span>
       <div className="min-w-0">
         <dt className="text-xs text-muted-foreground">{label}</dt>
         <dd className="truncate text-sm">
-          {value ? (href ? <a href={href} className="underline-offset-4 hover:underline">{value}</a> : value) : <span className="text-muted-foreground">—</span>}
+          {value ? (
+            href ? (
+              <a href={href} className="underline-offset-4 hover:underline">
+                {value}
+              </a>
+            ) : (
+              value
+            )
+          ) : (
+            <span className="text-muted-foreground">—</span>
+          )}
         </dd>
       </div>
     </div>

@@ -6,7 +6,11 @@ const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 
 /** Urgency bands: overdue (past), urgent (< 48h), soon (< 7 days), ok, closed (won/lost). */
-export function getUrgency(deadline: string | Date, status: string, now: number = Date.now()): Urgency {
+export function getUrgency(
+  deadline: string | Date,
+  status: string,
+  now: number = Date.now(),
+): Urgency {
   if ((CLOSED_STATUSES as readonly string[]).includes(status)) return "closed";
   const diff = new Date(deadline).getTime() - now;
   if (diff < 0) return "overdue";

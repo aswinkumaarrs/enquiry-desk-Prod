@@ -10,9 +10,15 @@ export const Route = createFileRoute("/_authenticated/enquiries/edit/$id")({
   head: () => ({
     meta: [
       { title: "Edit enquiry — Enquiry Desk" },
-      { name: "description", content: "Update client details, scope, deadline or document folder." },
+      {
+        name: "description",
+        content: "Update client details, scope, deadline or document folder.",
+      },
       { property: "og:title", content: "Edit enquiry — Enquiry Desk" },
-      { property: "og:description", content: "Update client details, scope, deadline or document folder." },
+      {
+        property: "og:description",
+        content: "Update client details, scope, deadline or document folder.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -34,7 +40,11 @@ function EditEnquiry() {
   return (
     <div className="space-y-6">
       <div>
-        <Link to="/enquiries/$id" params={{ id }} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
+        <Link
+          to="/enquiries/$id"
+          params={{ id }}
+          className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+        >
           <ArrowLeft className="size-3" /> {data.reference}
         </Link>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight">Edit enquiry</h1>

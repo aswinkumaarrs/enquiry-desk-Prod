@@ -9,6 +9,7 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "create-user": "node --env-file=.env scripts/create-user.mjs",
+    "reset-user-password": "node --env-file=.env scripts/reset-user-password.mjs",
     "import:enquiries": "node --env-file=.env scripts/import-enquiries.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",

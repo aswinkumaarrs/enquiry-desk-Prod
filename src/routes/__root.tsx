@@ -80,9 +80,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Enquiry Desk" },
-      { name: "description", content: "Track client enquiries, deadlines and documents in one place." },
+      {
+        name: "description",
+        content: "Track client enquiries, deadlines and documents in one place.",
+      },
       { property: "og:title", content: "Enquiry Desk" },
-      { property: "og:description", content: "Track client enquiries, deadlines and documents in one place." },
+      {
+        property: "og:description",
+        content: "Track client enquiries, deadlines and documents in one place.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

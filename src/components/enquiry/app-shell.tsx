@@ -47,7 +47,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             </Button>
             <span className="hidden text-xs text-muted-foreground md:inline">{email}</span>
-            <Button size="icon" variant="ghost" onClick={signOut} aria-label="Sign out" title="Sign out">
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={signOut}
+              aria-label="Sign out"
+              title="Sign out"
+            >
               <LogOut />
             </Button>
           </div>

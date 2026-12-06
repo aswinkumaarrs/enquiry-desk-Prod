@@ -6,9 +6,17 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Enquiry Desk — client enquiry tracker" },
-      { name: "description", content: "Log enquiries from Outlook, watch deadlines count down and open project documents." },
+      {
+        name: "description",
+        content:
+          "Log enquiries from Outlook, watch deadlines count down and open project documents.",
+      },
       { property: "og:title", content: "Enquiry Desk — client enquiry tracker" },
-      { property: "og:description", content: "Log enquiries from Outlook, watch deadlines count down and open project documents." },
+      {
+        property: "og:description",
+        content:
+          "Log enquiries from Outlook, watch deadlines count down and open project documents.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -19,12 +27,14 @@ export const Route = createFileRoute("/")({
 function Index() {
   const navigate = useNavigate();
   useEffect(() => {
-    getAccess().then(({ user, isTeamMember }) => {
-      navigate({
-        to: user ? (isTeamMember ? "/dashboard" : "/access-denied") : "/auth",
-        replace: true,
-      });
-    }).catch(() => navigate({ to: "/auth", replace: true }));
+    getAccess()
+      .then(({ user, isTeamMember }) => {
+        navigate({
+          to: user ? (isTeamMember ? "/dashboard" : "/access-denied") : "/auth",
+          replace: true,
+        });
+      })
+      .catch(() => navigate({ to: "/auth", replace: true }));
   }, [navigate]);
 
   return (

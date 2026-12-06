@@ -1,9 +1,8 @@
 # Enquiry Desk
 
 Enquiry Desk stores app accounts and enquiry data in SQL Server. Users sign in
-with administrator-created usernames and passwords. The web app uses a
-dedicated SQL Server login; the account-provisioning command uses Windows
-Authentication when run from a Windows machine.
+with administrator-created usernames and passwords. The app and its command
+line tools connect to SQL Server using a dedicated SQL Server login.
 
 ## Deploy to a Synology NAS (company network)
 
@@ -17,7 +16,7 @@ computer. That computer must stay powered on and reachable from the NAS.
 2. Give the Windows computer a reserved LAN IP address in your router. Enable
    SQL Server and Windows Authentication mode in SSMS (Server Properties >
    Security), then restart SQL Server. Create a dedicated SQL login for the
-   app, map it to `EnquiryDesk`, and grant only the needed permissions:
+   app, map it to `EnquiryDesk`, and grant the needed permissions:
 
    ```sql
    CREATE LOGIN [EnquiryDeskApp] WITH PASSWORD = 'Set-a-unique-strong-password',
@@ -27,7 +26,7 @@ computer. That computer must stay powered on and reachable from the NAS.
    CREATE USER [EnquiryDeskApp] FOR LOGIN [EnquiryDeskApp];
    GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.enquiries TO [EnquiryDeskApp];
    GRANT SELECT, INSERT ON dbo.team_members TO [EnquiryDeskApp];
-   GRANT SELECT, INSERT ON dbo.app_users TO [EnquiryDeskApp];
+   GRANT SELECT, INSERT, UPDATE ON dbo.app_users TO [EnquiryDeskApp];
    GRANT EXECUTE ON OBJECT::dbo.is_team_member TO [EnquiryDeskApp];
    ```
 
@@ -51,9 +50,8 @@ computer. That computer must stay powered on and reachable from the NAS.
    DNS to resolve that hostname to the NAS. Employees should use the HTTPS URL.
    The production session cookie requires HTTPS.
 6. Create an app account for each employee who should use Enquiry Desk. On a
-   Windows computer with the project dependencies installed, configure its
-   `.env` with the same SQL Server IP and database, then grant your Windows
-   account the `app_users` and `team_members` permissions listed below. Run
+   Windows computer with the project dependencies installed, configure `.env`
+   with the SQL login and database details, then run
    `npm run create-user -- <username> <employee-email>` in an interactive
    terminal. This creates their sign-in and approves their email for access.
    There is no public sign-up; company network access alone does not grant
@@ -65,28 +63,19 @@ For session-secret generation with Node.js:
 node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
 ```
 
-Never commit `.env`. For administrators provisioning accounts from Windows,
-connect to `localhost` in SSMS using Windows Authentication and grant the
-Windows login returned by `SELECT SUSER_SNAME();` the required permissions
-(replace `[MACHINE\User]` with that login):
-
-```sql
-USE [EnquiryDesk];
-CREATE USER [MACHINE\User] FOR LOGIN [MACHINE\User];
-GRANT SELECT, INSERT ON dbo.team_members TO [MACHINE\User];
-GRANT SELECT, INSERT ON dbo.app_users TO [MACHINE\User];
-```
+Never commit `.env`; it contains the SQL Server credentials.
 
 ## Local development
 
 1. Run `sql/setup.sql` against your SQL Server instance in SSMS.
 2. Copy `.env.example` to `.env` and set the SQL Server connection details and
-   session secret. For the web app, use a SQL-authenticated database login with
-   the permissions shown above.
+   session secret. Set `SQLSERVER_USER` and `SQLSERVER_PASSWORD` to a SQL Server
+   login with the permissions shown above. Keep these credentials in `.env`
+   only; do not put real credentials in `.env.example`.
 3. Run `npm install`, then create an account from an interactive terminal:
-   `npm run create-user -- admin admin@example.com`. The command uses Windows
-   Authentication; grant the Windows login the account-provisioning permissions
-   above.
+   `npm run create-user -- admin admin@example.com`. To reset an existing
+   account's password, run `npm run reset-user-password -- admin`; it prompts
+   for a new password without displaying it.
 4. Start the app with `npm run dev`.
 
 Export the `enquiries` table from Supabase as CSV, then import it after creating
