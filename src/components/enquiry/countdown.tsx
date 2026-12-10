@@ -31,7 +31,7 @@ export function Countdown({
   const t = tone[u];
   const used = timeUsed(receivedOn, deadline, now);
 
-  if (u === "closed") {
+  if (u === "closed" || status === "quoted") {
     return <span className={cn("tabular text-xs", t.text)}>{statusLabel(status)}</span>;
   }
 

@@ -176,10 +176,12 @@ function Dashboard() {
                   <tr
                     key={e.id}
                     onClick={() => navigate({ to: "/enquiries/$id", params: { id: e.id } })}
-                    className={cn(
+                      className={cn(
                       "cursor-pointer border-b border-border last:border-0 hover:bg-accent/60",
-                      e.urgency === "overdue" && "bg-overdue-soft/40",
+                      e.urgency === "overdue" && e.status !== "quoted" && "bg-overdue-soft/40",
+                      e.status === "quoted" && "bg-soon-soft",
                     )}
+
                   >
                     <td className="tabular whitespace-nowrap px-4 py-3 text-xs text-muted-foreground">
                       {e.reference}
