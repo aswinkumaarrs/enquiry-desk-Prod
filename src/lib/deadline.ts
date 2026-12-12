@@ -1,6 +1,6 @@
 export type Urgency = "overdue" | "urgent" | "soon" | "ok" | "closed";
 
-export const CLOSED_STATUSES = ["won", "lost"] as const;
+export const CLOSED_STATUSES = ["won", "lost", "rejected"] as const;
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;

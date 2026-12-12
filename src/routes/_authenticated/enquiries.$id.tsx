@@ -13,8 +13,8 @@ import {
   Trash2,
   User,
 } from "lucide-react";
-import type { ReactNode } from "react";
-import { deleteEnquiry, updateEnquiryStatus } from "@/lib/server-functions";
+import { useState, type ReactNode } from "react";
+import { deleteEnquiry, sendEnquiryReminder, updateEnquiryStatus } from "@/lib/server-functions";
 import { enquiryQuery, STATUSES, type EnquiryStatus } from "@/lib/enquiries";
 import { getUrgency } from "@/lib/deadline";
 import { openDocumentFolder } from "@/lib/documents";
@@ -60,6 +60,7 @@ function EnquiryDetail() {
   const now = useNow(15_000);
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const [sendingReminder, setSendingReminder] = useState(false);
   if (!data) return null;
   const e = data;
   const urgency = getUrgency(e.deadline, e.status, now);
@@ -87,6 +88,18 @@ function EnquiryDetail() {
     await qc.invalidateQueries({ queryKey: ["enquiries"] });
     toast.success("Enquiry deleted");
     void navigate({ to: "/dashboard" });
+  }
+
+  async function emailDeadlineReminder() {
+    setSendingReminder(true);
+    try {
+      await sendEnquiryReminder({ data: id });
+      toast.success("Deadline reminder sent to ask@ariesoman.com.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not send deadline reminder");
+    } finally {
+      setSendingReminder(false);
+    }
   }
 
   return (
@@ -176,6 +189,15 @@ function EnquiryDetail() {
               <Row label="Received" value={format(new Date(e.received_on), "dd MMM yyyy")} />
               <Row label="Deadline" value={format(new Date(e.deadline), "dd MMM yyyy, HH:mm")} />
             </dl>
+            <Button
+              variant="outline"
+              className="mt-4 w-full"
+              disabled={sendingReminder}
+              onClick={emailDeadlineReminder}
+            >
+              <Mail />
+              {sendingReminder ? "Sending reminder..." : "Email deadline reminder"}
+            </Button>
           </div>
 
           <div className="sheet p-5">

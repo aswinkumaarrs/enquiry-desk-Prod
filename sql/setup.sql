@@ -69,12 +69,18 @@ BEGIN
     created_by_email nvarchar(320) NULL,
     created_at datetime2(3) NOT NULL CONSTRAINT DF_enquiries_created_at DEFAULT SYSUTCDATETIME(),
     updated_at datetime2(3) NOT NULL CONSTRAINT DF_enquiries_updated_at DEFAULT SYSUTCDATETIME(),
-    CONSTRAINT PK_enquiries PRIMARY KEY (id),
-    CONSTRAINT CK_enquiries_status CHECK (
-      status IN ('new', 'in_progress', 'quoted', 'won', 'lost', 'on_hold')
-    )
+    CONSTRAINT PK_enquiries PRIMARY KEY (id)
   );
 
   CREATE INDEX IX_enquiries_deadline ON dbo.enquiries(deadline);
 END
+GO
+
+IF OBJECT_ID(N'dbo.CK_enquiries_status', N'C') IS NOT NULL
+  ALTER TABLE dbo.enquiries DROP CONSTRAINT CK_enquiries_status;
+
+ALTER TABLE dbo.enquiries
+  ADD CONSTRAINT CK_enquiries_status CHECK (
+    status IN ('new', 'in_progress', 'quoted', 'won', 'lost', 'on_hold', 'rejected')
+  );
 GO

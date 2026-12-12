@@ -22,7 +22,7 @@ const fields = [
   "created_at",
   "updated_at",
 ];
-const statuses = new Set(["new", "in_progress", "quoted", "won", "lost", "on_hold"]);
+const statuses = new Set(["new", "in_progress", "quoted", "won", "lost", "on_hold", "rejected"]);
 
 function required(value, field, rowNumber) {
   const cleaned = value?.trim();

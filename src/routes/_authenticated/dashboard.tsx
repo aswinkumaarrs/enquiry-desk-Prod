@@ -3,7 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { format } from "date-fns";
 import { FolderOpen, Search } from "lucide-react";
-import { enquiriesQuery, STATUSES } from "@/lib/enquiries";
+import { enquiriesQuery, STATUSES, type EnquiryStatus } from "@/lib/enquiries";
 import { getUrgency, type Urgency } from "@/lib/deadline";
 import { openDocumentFolder } from "@/lib/documents";
 import { useNow } from "@/hooks/use-now";
@@ -31,6 +31,13 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 
 type Filter = "open" | Urgency | "all";
 
+const rowStatusTone: Partial<Record<EnquiryStatus, string>> = {
+  new: "bg-signal/10",
+  quoted: "bg-soon-soft",
+  on_hold: "bg-closed-soft",
+  rejected: "bg-overdue-soft/40",
+};
+
 function Dashboard() {
   const { data: enquiries } = useSuspenseQuery(enquiriesQuery);
   const now = useNow();
@@ -51,17 +58,19 @@ function Dashboard() {
   }, [withUrgency]);
   const openCount = withUrgency.length - counts.closed;
 
-  const rows = withUrgency.filter((e) => {
-    if (filter === "open" && e.urgency === "closed") return false;
-    if (filter !== "open" && filter !== "all" && e.urgency !== filter) return false;
-    if (status && e.status !== status) return false;
-    if (q) {
-      const hay =
-        `${e.reference} ${e.client_company} ${e.project_title} ${e.contact_name ?? ""}`.toLowerCase();
-      if (!hay.includes(q.toLowerCase())) return false;
-    }
-    return true;
-  });
+  const rows = withUrgency
+    .filter((e) => {
+      if (filter === "open" && e.urgency === "closed") return false;
+      if (filter !== "open" && filter !== "all" && e.urgency !== filter) return false;
+      if (status && e.status !== status) return false;
+      if (q) {
+        const hay =
+          `${e.reference} ${e.client_company} ${e.project_title} ${e.contact_name ?? ""}`.toLowerCase();
+        if (!hay.includes(q.toLowerCase())) return false;
+      }
+      return true;
+    })
+    .sort((a, b) => a.reference.localeCompare(b.reference, undefined, { numeric: true }));
 
   const tiles: { key: Filter; label: string; value: number; tone?: Urgency }[] = [
     { key: "open", label: "Open", value: openCount },
@@ -176,12 +185,10 @@ function Dashboard() {
                   <tr
                     key={e.id}
                     onClick={() => navigate({ to: "/enquiries/$id", params: { id: e.id } })}
-                      className={cn(
+                    className={cn(
                       "cursor-pointer border-b border-border last:border-0 hover:bg-accent/60",
-                      e.urgency === "overdue" && e.status !== "quoted" && "bg-overdue-soft/40",
-                      e.status === "quoted" && "bg-soon-soft",
+                      rowStatusTone[e.status],
                     )}
-
                   >
                     <td className="tabular whitespace-nowrap px-4 py-3 text-xs text-muted-foreground">
                       {e.reference}

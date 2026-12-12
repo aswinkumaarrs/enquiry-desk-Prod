@@ -5,9 +5,18 @@ import { getSession, getSessionConfig, getSessionUser } from "@/lib/auth.server"
 import { getDatabase, isTeamMember } from "@/lib/database.server";
 import { verifyPassword } from "@/lib/password-hash.server.mjs";
 import type { Enquiry, EnquiryInput, EnquiryStatus } from "@/lib/enquiries";
+import nodemailer from "nodemailer";
 import sql from "mssql";
 
-const enquiryStatuses = ["new", "in_progress", "quoted", "won", "lost", "on_hold"] as const;
+const enquiryStatuses = [
+  "new",
+  "in_progress",
+  "quoted",
+  "won",
+  "lost",
+  "on_hold",
+  "rejected",
+] as const;
 const loginSchema = z.object({
   identifier: z
     .string()
@@ -258,6 +267,69 @@ export const updateEnquiryStatus = createServerFn({ method: "POST" })
         WHERE id = @id
       `);
     if (!result.recordset[0]) throw new Error("Enquiry not found");
+    return { success: true };
+  });
+
+export const sendEnquiryReminder = createServerFn({ method: "POST" })
+  .validator((id: string) => z.string().uuid().parse(id))
+  .handler(async ({ data }) => {
+    await requireTeamMember();
+    const host = process.env["SMTP_HOST"];
+    const from = process.env["SMTP_FROM"];
+    const portText = process.env["SMTP_PORT"] ?? "587";
+    const secureText = process.env["SMTP_SECURE"] ?? "false";
+    const user = process.env["SMTP_USER"];
+    const password = process.env["SMTP_PASSWORD"];
+
+    if (!host || !from) {
+      throw new Error("Email is not configured. Set SMTP_HOST and SMTP_FROM.");
+    }
+    const port = Number(portText);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      throw new Error("SMTP_PORT must be a valid TCP port.");
+    }
+    if (secureText !== "true" && secureText !== "false") {
+      throw new Error("SMTP_SECURE must be true or false.");
+    }
+    if ((user && !password) || (!user && password)) {
+      throw new Error("Set both SMTP_USER and SMTP_PASSWORD, or leave both empty.");
+    }
+
+    const db = await getDatabase();
+    const result = await db.request().input("id", sql.UniqueIdentifier, data).query<{
+      reference: string;
+      client_company: string;
+      project_title: string;
+      deadline: string;
+    }>(`
+        SELECT reference, client_company, project_title,
+          CONVERT(varchar(33), deadline, 126) AS deadline
+        FROM dbo.enquiries
+        WHERE id = @id
+      `);
+    const enquiry = result.recordset[0];
+    if (!enquiry) throw new Error("Enquiry not found");
+
+    const transporter = nodemailer.createTransport({
+      host,
+      port,
+      secure: secureText === "true",
+      ...(user && password ? { auth: { user, pass: password } } : {}),
+    });
+    const deadline = enquiry.deadline.replace("T", " ").slice(0, 16);
+    await transporter.sendMail({
+      from,
+      to: "ask@ariesoman.com",
+      subject: `Deadline approaching — ${enquiry.reference}`,
+      text: [
+        "An enquiry deadline is coming up.",
+        "",
+        `Reference: ${enquiry.reference}`,
+        `Client: ${enquiry.client_company}`,
+        `Project: ${enquiry.project_title}`,
+        `Deadline: ${deadline}`,
+      ].join("\n"),
+    });
     return { success: true };
   });
 

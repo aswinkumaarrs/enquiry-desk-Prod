@@ -17,9 +17,10 @@ describe("deadline countdown", () => {
     expect(getUrgency(at(24 * 6), "new", now)).toBe("soon");
   });
 
-  it("treats won or lost enquiries as closed regardless of deadline", () => {
+  it("treats won, lost, or rejected enquiries as closed regardless of deadline", () => {
     expect(getUrgency(at(-100), "won", now)).toBe("closed");
     expect(getUrgency(at(-100), "lost", now)).toBe("closed");
+    expect(getUrgency(at(-100), "rejected", now)).toBe("closed");
   });
 
   it("counts down remaining time", () => {

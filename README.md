@@ -40,7 +40,10 @@ computer. That computer must stay powered on and reachable from the NAS.
    `SQLSERVER_SERVER` to the Windows computer's reserved LAN IP,
    `SQLSERVER_USER` and `SQLSERVER_PASSWORD` to the SQL login created above,
    and `SESSION_SECRET` to a newly generated random secret of at least 32
-   characters. Keep `.env` private; it contains credentials.
+   characters. For deadline reminder emails, also configure `SMTP_HOST`,
+   `SMTP_FROM`, and any required `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, and
+   `SMTP_PASSWORD` values for your SMTP provider. Keep `.env` private; it
+   contains credentials.
 4. In DSM, open Container Manager > Project, create a project using that folder
    and its `docker-compose.yml`, then build and start it. The app binds to NAS
    loopback port `3000` by default, not directly to the company LAN.
@@ -70,8 +73,9 @@ Never commit `.env`; it contains the SQL Server credentials.
 1. Run `sql/setup.sql` against your SQL Server instance in SSMS.
 2. Copy `.env.example` to `.env` and set the SQL Server connection details and
    session secret. Set `SQLSERVER_USER` and `SQLSERVER_PASSWORD` to a SQL Server
-   login with the permissions shown above. Keep these credentials in `.env`
-   only; do not put real credentials in `.env.example`.
+   login with the permissions shown above. To send deadline reminders, also
+   configure the `SMTP_*` settings for your SMTP provider. Keep credentials in
+   `.env` only; do not put real credentials in `.env.example`.
 3. Run `npm install`, then create an account from an interactive terminal:
    `npm run create-user -- admin admin@example.com`. To reset an existing
    account's password, run `npm run reset-user-password -- admin`; it prompts

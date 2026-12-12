@@ -10,6 +10,16 @@ const tone: Record<Urgency, { text: string; bg: string; bar: string }> = {
   closed: { text: "text-closed", bg: "bg-closed-soft", bar: "bg-closed" },
 };
 
+const statusTone: Record<string, string> = {
+  new: "border-signal/30 bg-signal/10 text-signal",
+  in_progress: "border-urgent/30 bg-urgent-soft text-urgent",
+  quoted: "border-soon/30 bg-soon-soft text-soon",
+  on_hold: "border-closed/30 bg-closed-soft text-closed",
+  won: "border-ok/30 bg-ok-soft text-ok",
+  lost: "border-overdue/30 bg-overdue-soft text-overdue",
+  rejected: "border-overdue/30 bg-overdue-soft text-overdue",
+};
+
 export function urgencyTone(u: Urgency) {
   return tone[u];
 }
@@ -72,7 +82,12 @@ export function UrgencyTag({ urgency }: { urgency: Urgency }) {
 
 export function StatusPill({ status }: { status: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-[11px] font-medium text-secondary-foreground">
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-sm border px-1.5 py-0.5 text-[11px] font-medium",
+        statusTone[status] ?? "border-border bg-secondary text-secondary-foreground",
+      )}
+    >
       {statusLabel(status)}
     </span>
   );

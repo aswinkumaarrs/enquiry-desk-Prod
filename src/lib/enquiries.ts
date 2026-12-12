@@ -1,7 +1,8 @@
 import { queryOptions } from "@tanstack/react-query";
 import { getEnquiry, listEnquiries } from "@/lib/server-functions";
 
-export type EnquiryStatus = "new" | "in_progress" | "quoted" | "won" | "lost" | "on_hold";
+export type EnquiryStatus =
+  "new" | "in_progress" | "quoted" | "won" | "lost" | "on_hold" | "rejected";
 
 export type Enquiry = {
   id: string;
@@ -36,6 +37,7 @@ export const STATUSES: { value: EnquiryStatus; label: string }[] = [
   { value: "on_hold", label: "On hold" },
   { value: "won", label: "Won" },
   { value: "lost", label: "Lost" },
+  { value: "rejected", label: "Rejected" },
 ];
 
 export const statusLabel = (s: string) => STATUSES.find((x) => x.value === s)?.label ?? s;
