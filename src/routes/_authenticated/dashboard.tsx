@@ -88,15 +88,20 @@ function Dashboard() {
           <p className="eyebrow">{format(now, "EEEE, d MMMM yyyy")}</p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight">Enquiry register</h1>
         </div>
-        {counts.overdue > 0 && (
-          <button
-            onClick={() => setFilter("overdue")}
-            className="flex items-center gap-2 rounded-md bg-overdue-soft px-3 py-1.5 text-sm text-overdue"
-          >
-            <span className="size-1.5 rounded-full bg-overdue pulse-dot" />
-            {counts.overdue} past deadline
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-3">
+          <Button asChild size="sm" variant="outline">
+            <Link to="/contractors">New sub contractor</Link>
+          </Button>
+          {counts.overdue > 0 && (
+            <button
+              onClick={() => setFilter("overdue")}
+              className="flex items-center gap-2 rounded-md bg-overdue-soft px-3 py-1.5 text-sm text-overdue"
+            >
+              <span className="size-1.5 rounded-full bg-overdue pulse-dot" />
+              {counts.overdue} past deadline
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-6">

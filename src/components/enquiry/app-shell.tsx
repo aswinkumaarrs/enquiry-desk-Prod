@@ -39,6 +39,20 @@ export function AppShell({ children }: { children: ReactNode }) {
             >
               Dashboard
             </Link>
+            <Link
+              to="/contractors"
+              className="rounded-sm px-2.5 py-1.5 text-muted-foreground hover:text-foreground"
+              activeProps={{ className: "rounded-sm px-2.5 py-1.5 text-foreground bg-accent" }}
+            >
+              Subcontractors
+            </Link>
+            <Link
+              to="/recruitment-status"
+              className="rounded-sm px-2.5 py-1.5 text-muted-foreground hover:text-foreground"
+              activeProps={{ className: "rounded-sm px-2.5 py-1.5 text-foreground bg-accent" }}
+            >
+              Recruitment status
+            </Link>
           </nav>
           <div className="ml-auto flex items-center gap-3">
             <Button asChild size="sm" variant="signal">

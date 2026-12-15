@@ -14,4 +14,20 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it("matches the subcontractor directory route", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/contractors");
+
+    expect(matches.at(-1)?.routeId).toBe("/_authenticated/contractors");
+  });
+
+  it("matches the recruitment status page", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/recruitment-status");
+
+    expect(matches.at(-1)?.routeId).toBe("/_authenticated/recruitment-status");
+  });
 });

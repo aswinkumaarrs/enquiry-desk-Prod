@@ -13,7 +13,9 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AccessDeniedRouteImport } from './routes/access-denied'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedContractorsRouteImport } from './routes/_authenticated/contractors'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedRecruitmentStatusRouteImport } from './routes/_authenticated/recruitment-status'
 import { Route as AuthenticatedEnquiriesIdRouteImport } from './routes/_authenticated/enquiries.$id'
 import { Route as AuthenticatedEnquiriesNewRouteImport } from './routes/_authenticated/enquiries.new'
 import { Route as AuthenticatedEnquiriesEditIdRouteImport } from './routes/_authenticated/enquiries.edit.$id'
@@ -37,11 +39,23 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedContractorsRoute =
+  AuthenticatedContractorsRouteImport.update({
+    id: '/contractors',
+    path: '/contractors',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedRecruitmentStatusRoute =
+  AuthenticatedRecruitmentStatusRouteImport.update({
+    id: '/recruitment-status',
+    path: '/recruitment-status',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedEnquiriesIdRoute =
   AuthenticatedEnquiriesIdRouteImport.update({
     id: '/enquiries/$id',
@@ -65,7 +79,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/access-denied': typeof AccessDeniedRoute
   '/auth': typeof AuthRoute
+  '/contractors': typeof AuthenticatedContractorsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/recruitment-status': typeof AuthenticatedRecruitmentStatusRoute
   '/enquiries/$id': typeof AuthenticatedEnquiriesIdRoute
   '/enquiries/new': typeof AuthenticatedEnquiriesNewRoute
   '/enquiries/edit/$id': typeof AuthenticatedEnquiriesEditIdRoute
@@ -74,7 +90,9 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/access-denied': typeof AccessDeniedRoute
   '/auth': typeof AuthRoute
+  '/contractors': typeof AuthenticatedContractorsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/recruitment-status': typeof AuthenticatedRecruitmentStatusRoute
   '/enquiries/$id': typeof AuthenticatedEnquiriesIdRoute
   '/enquiries/new': typeof AuthenticatedEnquiriesNewRoute
   '/enquiries/edit/$id': typeof AuthenticatedEnquiriesEditIdRoute
@@ -85,7 +103,9 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/access-denied': typeof AccessDeniedRoute
   '/auth': typeof AuthRoute
+  '/_authenticated/contractors': typeof AuthenticatedContractorsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/recruitment-status': typeof AuthenticatedRecruitmentStatusRoute
   '/_authenticated/enquiries/$id': typeof AuthenticatedEnquiriesIdRoute
   '/_authenticated/enquiries/new': typeof AuthenticatedEnquiriesNewRoute
   '/_authenticated/enquiries/edit/$id': typeof AuthenticatedEnquiriesEditIdRoute
@@ -96,7 +116,9 @@ export interface FileRouteTypes {
     | '/'
     | '/access-denied'
     | '/auth'
+    | '/contractors'
     | '/dashboard'
+    | '/recruitment-status'
     | '/enquiries/$id'
     | '/enquiries/new'
     | '/enquiries/edit/$id'
@@ -105,7 +127,9 @@ export interface FileRouteTypes {
     | '/'
     | '/access-denied'
     | '/auth'
+    | '/contractors'
     | '/dashboard'
+    | '/recruitment-status'
     | '/enquiries/$id'
     | '/enquiries/new'
     | '/enquiries/edit/$id'
@@ -115,7 +139,9 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/access-denied'
     | '/auth'
+    | '/_authenticated/contractors'
     | '/_authenticated/dashboard'
+    | '/_authenticated/recruitment-status'
     | '/_authenticated/enquiries/$id'
     | '/_authenticated/enquiries/new'
     | '/_authenticated/enquiries/edit/$id'
@@ -158,11 +184,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/contractors': {
+      id: '/_authenticated/contractors'
+      path: '/contractors'
+      fullPath: '/contractors'
+      preLoaderRoute: typeof AuthenticatedContractorsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/recruitment-status': {
+      id: '/_authenticated/recruitment-status'
+      path: '/recruitment-status'
+      fullPath: '/recruitment-status'
+      preLoaderRoute: typeof AuthenticatedRecruitmentStatusRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/enquiries/$id': {
@@ -190,14 +230,18 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedContractorsRoute: typeof AuthenticatedContractorsRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedRecruitmentStatusRoute: typeof AuthenticatedRecruitmentStatusRoute
   AuthenticatedEnquiriesIdRoute: typeof AuthenticatedEnquiriesIdRoute
   AuthenticatedEnquiriesNewRoute: typeof AuthenticatedEnquiriesNewRoute
   AuthenticatedEnquiriesEditIdRoute: typeof AuthenticatedEnquiriesEditIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedContractorsRoute: AuthenticatedContractorsRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedRecruitmentStatusRoute: AuthenticatedRecruitmentStatusRoute,
   AuthenticatedEnquiriesIdRoute: AuthenticatedEnquiriesIdRoute,
   AuthenticatedEnquiriesNewRoute: AuthenticatedEnquiriesNewRoute,
   AuthenticatedEnquiriesEditIdRoute: AuthenticatedEnquiriesEditIdRoute,

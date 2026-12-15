@@ -12,7 +12,8 @@ computer. That computer must stay powered on and reachable from the NAS.
 1. On the Windows computer, install SQL Server Express or Developer. In SQL
    Server Configuration Manager, enable TCP/IP for the `MSSQLSERVER` instance,
    set its TCP port to `1433`, and restart the service. In SSMS, run
-   `sql/setup.sql` to create the database and schema.
+   `sql/setup.sql`, `sql/subcontractors.sql`, and `sql/recruitment.sql` to
+   create the database and schemas.
 2. Give the Windows computer a reserved LAN IP address in your router. Enable
    SQL Server and Windows Authentication mode in SSMS (Server Properties >
    Security), then restart SQL Server. Create a dedicated SQL login for the
@@ -25,6 +26,11 @@ computer. That computer must stay powered on and reachable from the NAS.
    USE [EnquiryDesk];
    CREATE USER [EnquiryDeskApp] FOR LOGIN [EnquiryDeskApp];
    GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.enquiries TO [EnquiryDeskApp];
+   GRANT EXECUTE ON OBJECT::dbo.list_subcontractors TO [EnquiryDeskApp];
+   GRANT EXECUTE ON OBJECT::dbo.create_subcontractor TO [EnquiryDeskApp];
+   GRANT EXECUTE ON OBJECT::dbo.list_recruitment_candidates TO [EnquiryDeskApp];
+   GRANT EXECUTE ON OBJECT::dbo.create_recruitment_candidate TO [EnquiryDeskApp];
+   GRANT EXECUTE ON OBJECT::dbo.update_recruitment_status TO [EnquiryDeskApp];
    GRANT SELECT, INSERT ON dbo.team_members TO [EnquiryDeskApp];
    GRANT SELECT, INSERT, UPDATE ON dbo.app_users TO [EnquiryDeskApp];
    GRANT EXECUTE ON OBJECT::dbo.is_team_member TO [EnquiryDeskApp];
@@ -70,7 +76,10 @@ Never commit `.env`; it contains the SQL Server credentials.
 
 ## Local development
 
-1. Run `sql/setup.sql` against your SQL Server instance in SSMS.
+1. Run `sql/setup.sql`, `sql/subcontractors.sql`, and `sql/recruitment.sql`
+   against your SQL Server instance in SSMS. These scripts create the enquiry,
+   subcontractor, and recruitment tables and their stored procedures. Rerun
+   `sql/subcontractors.sql` after updates to subcontractor categories.
 2. Copy `.env.example` to `.env` and set the SQL Server connection details and
    session secret. Set `SQLSERVER_USER` and `SQLSERVER_PASSWORD` to a SQL Server
    login with the permissions shown above. To send deadline reminders, also
@@ -81,6 +90,11 @@ Never commit `.env`; it contains the SQL Server credentials.
    account's password, run `npm run reset-user-password -- admin`; it prompts
    for a new password without displaying it.
 4. Start the app with `npm run dev`.
+
+Subcontractor company profile paths are saved in SQL Server. Use a
+browser-accessible HTTPS document link to preview a profile in the app; local
+or shared-drive paths are retained for reference but cannot be rendered by a
+browser.
 
 Export the `enquiries` table from Supabase as CSV, then import it after creating
 the SQL Server schema:

@@ -5,6 +5,16 @@ import { getSession, getSessionConfig, getSessionUser } from "@/lib/auth.server"
 import { getDatabase, isTeamMember } from "@/lib/database.server";
 import { verifyPassword } from "@/lib/password-hash.server.mjs";
 import type { Enquiry, EnquiryInput, EnquiryStatus } from "@/lib/enquiries";
+import {
+  MEDICAL_REPORT_STATUSES,
+  OFFER_LETTER_STATUSES,
+  RECRUITMENT_OCCUPATIONS,
+  SHORTLISTED_STATUSES,
+  VISA_STATUSES,
+  type RecruitmentCandidate,
+  type RecruitmentCandidateInput,
+  type RecruitmentStatusUpdate,
+} from "@/lib/recruitment";
 import nodemailer from "nodemailer";
 import sql from "mssql";
 
@@ -16,6 +26,15 @@ const enquiryStatuses = [
   "lost",
   "on_hold",
   "rejected",
+] as const;
+const subcontractorCategories = [
+  "furniture",
+  "doors",
+  "gypsum",
+  "glass",
+  "floor_polishing",
+  "lighting",
+  "others",
 ] as const;
 const loginSchema = z.object({
   identifier: z
@@ -41,6 +60,47 @@ const enquirySchema = z.object({
   notes: z.string().nullable(),
   document_path: z.string().nullable(),
 });
+const subcontractorSchema = z.object({
+  category: z.enum(subcontractorCategories),
+  company_name: z.string().trim().min(1).max(200),
+  contact_name: z.string().trim().max(200).nullable(),
+  contact_email: z.string().trim().email().max(320).nullable().or(z.literal("")),
+  contact_phone: z.string().trim().max(100).nullable(),
+  location: z.string().trim().max(300).nullable(),
+  notes: z.string().trim().max(2000).nullable(),
+  company_profile_path: z.string().trim().max(1000).nullable(),
+});
+const recruitmentCandidateSchema = z.object({
+  name: z.string().trim().min(1).max(200),
+  occupation: z.enum(RECRUITMENT_OCCUPATIONS),
+});
+const recruitmentStatusUpdateSchema = z.discriminatedUnion("field", [
+  z.object({
+    id: z.string().uuid(),
+    field: z.literal("occupation"),
+    value: z.enum(RECRUITMENT_OCCUPATIONS),
+  }),
+  z.object({
+    id: z.string().uuid(),
+    field: z.literal("shortlisted"),
+    value: z.enum(SHORTLISTED_STATUSES),
+  }),
+  z.object({
+    id: z.string().uuid(),
+    field: z.literal("offer_letter"),
+    value: z.enum(OFFER_LETTER_STATUSES),
+  }),
+  z.object({
+    id: z.string().uuid(),
+    field: z.literal("medical_report"),
+    value: z.enum(MEDICAL_REPORT_STATUSES),
+  }),
+  z.object({
+    id: z.string().uuid(),
+    field: z.literal("visa"),
+    value: z.enum(VISA_STATUSES),
+  }),
+]);
 
 function parseSqlDate(value: string): Date {
   const [yearText, monthText, dayText] = value.split("-");
@@ -343,5 +403,89 @@ export const deleteEnquiry = createServerFn({ method: "POST" })
       .input("id", sql.UniqueIdentifier, data)
       .query("DELETE FROM dbo.enquiries WHERE id = @id");
     if (result.rowsAffected[0] === 0) throw new Error("Enquiry not found");
+    return { success: true };
+  });
+
+export type Subcontractor = {
+  id: string;
+  category: (typeof subcontractorCategories)[number];
+  company_name: string;
+  contact_name: string | null;
+  contact_email: string | null;
+  contact_phone: string | null;
+  location: string | null;
+  notes: string | null;
+  company_profile_path: string | null;
+  created_at: string;
+};
+
+export type SubcontractorInput = Omit<Subcontractor, "id" | "created_at">;
+
+export const listSubcontractors = createServerFn({ method: "GET" }).handler(async () => {
+  await requireTeamMember();
+  const db = await getDatabase();
+  const result = await db.request().execute<Subcontractor>("dbo.list_subcontractors");
+  return result.recordset;
+});
+
+export const createSubcontractor = createServerFn({ method: "POST" })
+  .validator((input: SubcontractorInput) => subcontractorSchema.parse(input))
+  .handler(async ({ data }) => {
+    const user = await requireTeamMember();
+    const db = await getDatabase();
+    const result = await db
+      .request()
+      .input("category", sql.VarChar(24), data.category)
+      .input("company_name", sql.NVarChar(200), data.company_name)
+      .input("contact_name", sql.NVarChar(200), data.contact_name || null)
+      .input("contact_email", sql.NVarChar(320), data.contact_email || null)
+      .input("contact_phone", sql.NVarChar(100), data.contact_phone || null)
+      .input("location", sql.NVarChar(300), data.location || null)
+      .input("notes", sql.NVarChar(2000), data.notes || null)
+      .input("company_profile_path", sql.NVarChar(1000), data.company_profile_path || null)
+      .input("created_by", sql.UniqueIdentifier, user.id)
+      .execute<{ id: string }>("dbo.create_subcontractor");
+    const id = result.recordset[0]?.id;
+    if (!id) throw new Error("SQL Server did not return the new subcontractor ID");
+    return { id };
+  });
+
+export const listRecruitmentCandidates = createServerFn({ method: "GET" }).handler(async () => {
+  await requireTeamMember();
+  const db = await getDatabase();
+  const result = await db
+    .request()
+    .execute<RecruitmentCandidate>("dbo.list_recruitment_candidates");
+  return result.recordset;
+});
+
+export const createRecruitmentCandidate = createServerFn({ method: "POST" })
+  .validator((input: RecruitmentCandidateInput) => recruitmentCandidateSchema.parse(input))
+  .handler(async ({ data }) => {
+    const user = await requireTeamMember();
+    const db = await getDatabase();
+    const result = await db
+      .request()
+      .input("name", sql.NVarChar(200), data.name)
+      .input("occupation", sql.VarChar(32), data.occupation)
+      .input("created_by", sql.UniqueIdentifier, user.id)
+      .execute<{ id: string }>("dbo.create_recruitment_candidate");
+    const id = result.recordset[0]?.id;
+    if (!id) throw new Error("SQL Server did not return the new candidate ID");
+    return { id };
+  });
+
+export const updateRecruitmentStatus = createServerFn({ method: "POST" })
+  .validator((input: RecruitmentStatusUpdate) => recruitmentStatusUpdateSchema.parse(input))
+  .handler(async ({ data }) => {
+    await requireTeamMember();
+    const db = await getDatabase();
+    const result = await db
+      .request()
+      .input("id", sql.UniqueIdentifier, data.id)
+      .input("field", sql.VarChar(20), data.field)
+      .input("value", sql.VarChar(20), data.value)
+      .execute<{ id: string }>("dbo.update_recruitment_status");
+    if (!result.recordset[0]) throw new Error("Recruitment candidate not found");
     return { success: true };
   });
