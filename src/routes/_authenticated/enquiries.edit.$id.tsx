@@ -1,12 +1,16 @@
-import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect, useNavigate } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowLeft } from "lucide-react";
-import { updateEnquiry } from "@/lib/server-functions";
+import { getAccess, updateEnquiry } from "@/lib/server-functions";
 import { enquiryQuery } from "@/lib/enquiries";
 import { EnquiryForm, cleanValues } from "@/components/enquiry/enquiry-form";
 
 export const Route = createFileRoute("/_authenticated/enquiries/edit/$id")({
+  beforeLoad: async () => {
+    const access = await getAccess();
+    if (!access.isAdmin) throw redirect({ to: "/dashboard" });
+  },
   head: () => ({
     meta: [
       { title: "Edit enquiry — Enquiry Desk" },

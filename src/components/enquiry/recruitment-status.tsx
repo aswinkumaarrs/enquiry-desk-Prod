@@ -34,6 +34,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { usePermissions } from "@/components/enquiry/app-shell";
 
 const recruitmentQueryKey = ["recruitment-candidates"] as const;
 const initialCandidate: RecruitmentCandidateInput = {
@@ -43,6 +44,7 @@ const initialCandidate: RecruitmentCandidateInput = {
 
 export function RecruitmentStatus() {
   const queryClient = useQueryClient();
+  const { isAdmin } = usePermissions();
   const [addingCandidate, setAddingCandidate] = useState(false);
   const [candidateForm, setCandidateForm] = useState<RecruitmentCandidateInput>(initialCandidate);
   const candidatesQuery = useQuery({
@@ -95,6 +97,7 @@ export function RecruitmentStatus() {
           <Button
             variant="signal"
             size="sm"
+            disabled={!isAdmin}
             onClick={() => {
               setCandidateForm(initialCandidate);
               setAddingCandidate(true);
@@ -154,7 +157,7 @@ export function RecruitmentStatus() {
                         value={candidate.occupation}
                         options={RECRUITMENT_OCCUPATIONS}
                         labels={RECRUITMENT_OCCUPATION_LABELS}
-                        disabled={statusMutation.isPending}
+                        disabled={statusMutation.isPending || !isAdmin}
                         onChange={(value) =>
                           statusMutation.mutate({
                             id: candidate.id,
@@ -170,7 +173,7 @@ export function RecruitmentStatus() {
                         value={candidate.shortlisted}
                         options={SHORTLISTED_STATUSES}
                         labels={SHORTLISTED_LABELS}
-                        disabled={statusMutation.isPending}
+                        disabled={statusMutation.isPending || !isAdmin}
                         onChange={(value) =>
                           statusMutation.mutate({
                             id: candidate.id,
@@ -186,7 +189,7 @@ export function RecruitmentStatus() {
                         value={candidate.offer_letter}
                         options={OFFER_LETTER_STATUSES}
                         labels={OFFER_LETTER_LABELS}
-                        disabled={statusMutation.isPending}
+                        disabled={statusMutation.isPending || !isAdmin}
                         onChange={(value) =>
                           statusMutation.mutate({
                             id: candidate.id,
@@ -202,7 +205,7 @@ export function RecruitmentStatus() {
                         value={candidate.medical_report}
                         options={MEDICAL_REPORT_STATUSES}
                         labels={MEDICAL_REPORT_LABELS}
-                        disabled={statusMutation.isPending}
+                        disabled={statusMutation.isPending || !isAdmin}
                         onChange={(value) =>
                           statusMutation.mutate({
                             id: candidate.id,
@@ -218,7 +221,7 @@ export function RecruitmentStatus() {
                         value={candidate.visa}
                         options={VISA_STATUSES}
                         labels={VISA_LABELS}
-                        disabled={statusMutation.isPending}
+                        disabled={statusMutation.isPending || !isAdmin}
                         onChange={(value) =>
                           statusMutation.mutate({
                             id: candidate.id,
@@ -302,7 +305,7 @@ export function RecruitmentStatus() {
               <Button type="button" variant="outline" onClick={() => setAddingCandidate(false)}>
                 Cancel
               </Button>
-              <Button type="submit" variant="signal" disabled={createMutation.isPending}>
+              <Button type="submit" variant="signal" disabled={createMutation.isPending || !isAdmin}>
                 {createMutation.isPending ? "Saving…" : "Add candidate"}
               </Button>
             </div>

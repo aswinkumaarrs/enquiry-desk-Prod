@@ -127,6 +127,14 @@ async function requireTeamMember() {
   return user;
 }
 
+async function requireAdmin() {
+  const user = await requireTeamMember();
+  if (user.email.toLowerCase() !== "ariesoman@gmail.com") {
+    throw new Error("Forbidden: administrator access is required");
+  }
+  return user;
+}
+
 async function isActiveAppUser(id: string): Promise<boolean> {
   const db = await getDatabase();
   const result = await db
@@ -152,14 +160,15 @@ const enquirySelect = `
 
 export const getAccess = createServerFn({ method: "GET" }).handler(async () => {
   const user = await getSessionUser();
-  if (!user) return { user: null, isTeamMember: false };
+  if (!user) return { user: null, isTeamMember: false, isAdmin: false };
   if (!(await isActiveAppUser(user.id))) {
     await clearSession(getSessionConfig());
-    return { user: null, isTeamMember: false };
+    return { user: null, isTeamMember: false, isAdmin: false };
   }
   return {
     user,
     isTeamMember: await isTeamMember(user.email),
+    isAdmin: user.email.toLowerCase() === "ariesoman@gmail.com",
   };
 });
 
@@ -212,7 +221,7 @@ export const listEnquiries = createServerFn({ method: "GET" }).handler(async () 
   const db = await getDatabase();
   const result = await db
     .request()
-    .query<Enquiry>(`SELECT ${enquirySelect} FROM dbo.enquiries ORDER BY deadline ASC`);
+    .query<Enquiry>(`SELECT ${enquirySelect} FROM dbo.enquiries ORDER BY reference DESC`);
   return result.recordset;
 });
 
@@ -231,7 +240,7 @@ export const getEnquiry = createServerFn({ method: "GET" })
 export const createEnquiry = createServerFn({ method: "POST" })
   .validator((input: EnquiryInput) => enquirySchema.parse(input))
   .handler(async ({ data }) => {
-    const user = await requireTeamMember();
+    const user = await requireAdmin();
     const db = await getDatabase();
     const result = await db
       .request()
@@ -272,7 +281,7 @@ export const updateEnquiry = createServerFn({ method: "POST" })
     z.object({ id: z.string().uuid(), values: enquirySchema }).parse(input),
   )
   .handler(async ({ data }) => {
-    await requireTeamMember();
+    await requireAdmin();
     const db = await getDatabase();
     const values = data.values;
     const result = await db
@@ -315,7 +324,7 @@ export const updateEnquiryStatus = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ data }) => {
-    await requireTeamMember();
+    await requireAdmin();
     const db = await getDatabase();
     const result = await db
       .request()
@@ -333,7 +342,7 @@ export const updateEnquiryStatus = createServerFn({ method: "POST" })
 export const sendEnquiryReminder = createServerFn({ method: "POST" })
   .validator((id: string) => z.string().uuid().parse(id))
   .handler(async ({ data }) => {
-    await requireTeamMember();
+    await requireAdmin();
     const host = process.env["SMTP_HOST"];
     const from = process.env["SMTP_FROM"];
     const portText = process.env["SMTP_PORT"] ?? "587";
@@ -396,7 +405,7 @@ export const sendEnquiryReminder = createServerFn({ method: "POST" })
 export const deleteEnquiry = createServerFn({ method: "POST" })
   .validator((id: string) => z.string().uuid().parse(id))
   .handler(async ({ data }) => {
-    await requireTeamMember();
+    await requireAdmin();
     const db = await getDatabase();
     const result = await db
       .request()
@@ -431,7 +440,7 @@ export const listSubcontractors = createServerFn({ method: "GET" }).handler(asyn
 export const createSubcontractor = createServerFn({ method: "POST" })
   .validator((input: SubcontractorInput) => subcontractorSchema.parse(input))
   .handler(async ({ data }) => {
-    const user = await requireTeamMember();
+    const user = await requireAdmin();
     const db = await getDatabase();
     const result = await db
       .request()
@@ -462,7 +471,7 @@ export const listRecruitmentCandidates = createServerFn({ method: "GET" }).handl
 export const createRecruitmentCandidate = createServerFn({ method: "POST" })
   .validator((input: RecruitmentCandidateInput) => recruitmentCandidateSchema.parse(input))
   .handler(async ({ data }) => {
-    const user = await requireTeamMember();
+    const user = await requireAdmin();
     const db = await getDatabase();
     const result = await db
       .request()
@@ -478,7 +487,7 @@ export const createRecruitmentCandidate = createServerFn({ method: "POST" })
 export const updateRecruitmentStatus = createServerFn({ method: "POST" })
   .validator((input: RecruitmentStatusUpdate) => recruitmentStatusUpdateSchema.parse(input))
   .handler(async ({ data }) => {
-    await requireTeamMember();
+    await requireAdmin();
     const db = await getDatabase();
     const result = await db
       .request()

@@ -21,6 +21,7 @@ import { openDocumentFolder } from "@/lib/documents";
 import { useNow } from "@/hooks/use-now";
 import { Countdown, UrgencyTag } from "@/components/enquiry/countdown";
 import { Button } from "@/components/ui/button";
+import { usePermissions } from "@/components/enquiry/app-shell";
 
 export const Route = createFileRoute("/_authenticated/enquiries/$id")({
   head: () => ({
@@ -56,6 +57,7 @@ export const Route = createFileRoute("/_authenticated/enquiries/$id")({
 
 function EnquiryDetail() {
   const { id } = Route.useParams();
+  const { isAdmin } = usePermissions();
   const { data } = useSuspenseQuery(enquiryQuery(id));
   const now = useNow(15_000);
   const qc = useQueryClient();
@@ -121,12 +123,16 @@ function EnquiryDetail() {
             <p className="text-sm text-muted-foreground">{e.client_company}</p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" asChild>
-              <Link to="/enquiries/edit/$id" params={{ id }}>
+            <Button variant="outline" size="sm" asChild={isAdmin} disabled={!isAdmin}>
+              {isAdmin ? (
+                <Link to="/enquiries/edit/$id" params={{ id }}>
                 <Pencil /> Edit
-              </Link>
+                </Link>
+              ) : (
+                <span><Pencil /> Edit</span>
+              )}
             </Button>
-            <Button variant="ghost" size="sm" onClick={remove} aria-label="Delete enquiry">
+            <Button variant="ghost" size="sm" onClick={remove} disabled={!isAdmin} aria-label="Delete enquiry">
               <Trash2 />
             </Button>
           </div>
@@ -192,7 +198,7 @@ function EnquiryDetail() {
             <Button
               variant="outline"
               className="mt-4 w-full"
-              disabled={sendingReminder}
+              disabled={sendingReminder || !isAdmin}
               onClick={emailDeadlineReminder}
             >
               <Mail />
@@ -206,6 +212,7 @@ function EnquiryDetail() {
               {STATUSES.map((s) => (
                 <button
                   key={s.value}
+                  disabled={!isAdmin}
                   onClick={() => s.value !== e.status && updateStatus(s.value)}
                   className={
                     s.value === e.status

@@ -18,6 +18,7 @@ import {
   listSubcontractors,
   type SubcontractorInput,
 } from "@/lib/server-functions";
+import { usePermissions } from "@/components/enquiry/app-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -102,6 +103,7 @@ const blankForm: SubcontractorInput = {
 
 function SubcontractorsPage() {
   const queryClient = useQueryClient();
+  const { isAdmin } = usePermissions();
   const contractorsQuery = useQuery({
     queryKey: ["subcontractors"],
     queryFn: () => listSubcontractors(),
@@ -161,6 +163,7 @@ function SubcontractorsPage() {
         </div>
         <Button
           variant="signal"
+          disabled={!isAdmin}
           onClick={() => {
             setForm({ ...blankForm, category: activeCategory });
             setAdding(true);
@@ -245,7 +248,7 @@ function SubcontractorsPage() {
                   : "Add a trade partner to keep their contact details and company profile close at hand."}
               </p>
               {!search && (
-                <Button size="sm" variant="outline" onClick={() => setAdding(true)}>
+                <Button size="sm" variant="outline" disabled={!isAdmin} onClick={() => setAdding(true)}>
                   <Plus /> Add first subcontractor
                 </Button>
               )}
@@ -445,7 +448,7 @@ function SubcontractorsPage() {
               <Button type="button" variant="outline" onClick={() => setAdding(false)}>
                 Cancel
               </Button>
-              <Button type="submit" variant="signal" disabled={mutation.isPending}>
+              <Button type="submit" variant="signal" disabled={mutation.isPending || !isAdmin}>
                 {mutation.isPending ? "Saving…" : "Save subcontractor"}
               </Button>
             </div>

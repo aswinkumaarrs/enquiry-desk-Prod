@@ -43,7 +43,8 @@ computer. That computer must stay powered on and reachable from the NAS.
 3. On the Synology DS925+, install Container Manager. Copy the project files
    (including `Dockerfile` and `docker-compose.yml`) into a project folder on
    the NAS. Copy `.env.example` to `.env` in that folder and set:
-   `SQLSERVER_SERVER` to the Windows computer's reserved LAN IP,
+   `SQLSERVER_SERVER` to the Windows computer's reserved LAN IP (do not use
+   `localhost` from the NAS container),
    `SQLSERVER_USER` and `SQLSERVER_PASSWORD` to the SQL login created above,
    and `SESSION_SECRET` to a newly generated random secret of at least 32
    characters. For deadline reminder emails, also configure `SMTP_HOST`,
@@ -81,10 +82,14 @@ Never commit `.env`; it contains the SQL Server credentials.
    subcontractor, and recruitment tables and their stored procedures. Rerun
    `sql/subcontractors.sql` after updates to subcontractor categories.
 2. Copy `.env.example` to `.env` and set the SQL Server connection details and
-   session secret. Set `SQLSERVER_USER` and `SQLSERVER_PASSWORD` to a SQL Server
-   login with the permissions shown above. To send deadline reminders, also
-   configure the `SMTP_*` settings for your SMTP provider. Keep credentials in
-   `.env` only; do not put real credentials in `.env.example`.
+   session secret. `SQLSERVER_SERVER=localhost` works only when SQL Server is
+   running on the same machine as the app. If the app runs in Docker or SQL
+   Server is on another computer, set `SQLSERVER_SERVER` to an address reachable
+   from the app (for example, the database computer's LAN IP). Set
+   `SQLSERVER_USER` and `SQLSERVER_PASSWORD` to a SQL Server login with the
+   permissions shown above. To send deadline reminders, also configure the
+   `SMTP_*` settings for your SMTP provider. Keep credentials in `.env` only;
+   do not put real credentials in `.env.example`.
 3. Run `npm install`, then create an account from an interactive terminal:
    `npm run create-user -- admin admin@example.com`. To reset an existing
    account's password, run `npm run reset-user-password -- admin`; it prompts

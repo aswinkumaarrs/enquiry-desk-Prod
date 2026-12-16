@@ -1,11 +1,15 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowLeft } from "lucide-react";
-import { createEnquiry } from "@/lib/server-functions";
+import { createEnquiry, getAccess } from "@/lib/server-functions";
 import { EnquiryForm, cleanValues } from "@/components/enquiry/enquiry-form";
 
 export const Route = createFileRoute("/_authenticated/enquiries/new")({
+  beforeLoad: async () => {
+    const access = await getAccess();
+    if (!access.isAdmin) throw redirect({ to: "/dashboard" });
+  },
   head: () => ({
     meta: [
       { title: "New enquiry — Enquiry Desk" },

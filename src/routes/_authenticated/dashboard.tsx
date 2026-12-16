@@ -10,6 +10,7 @@ import { useNow } from "@/hooks/use-now";
 import { Countdown, StatusPill, urgencyTone } from "@/components/enquiry/countdown";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { usePermissions } from "@/components/enquiry/app-shell";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -40,6 +41,7 @@ const rowStatusTone: Partial<Record<EnquiryStatus, string>> = {
 
 function Dashboard() {
   const { data: enquiries } = useSuspenseQuery(enquiriesQuery);
+  const { isAdmin } = usePermissions();
   const now = useNow();
   const navigate = useNavigate();
   const [filter, setFilter] = useState<Filter>("open");
@@ -70,7 +72,9 @@ function Dashboard() {
       }
       return true;
     })
-    .sort((a, b) => a.reference.localeCompare(b.reference, undefined, { numeric: true }));
+    .sort((a, b) =>
+      b.reference.localeCompare(a.reference, undefined, { numeric: true, sensitivity: "base" }),
+    );
 
   const tiles: { key: Filter; label: string; value: number; tone?: Urgency }[] = [
     { key: "open", label: "Open", value: openCount },
@@ -89,8 +93,8 @@ function Dashboard() {
           <h1 className="mt-1 text-2xl font-semibold tracking-tight">Enquiry register</h1>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <Button asChild size="sm" variant="outline">
-            <Link to="/contractors">New sub contractor</Link>
+          <Button asChild={isAdmin} disabled={!isAdmin} size="sm" variant="outline">
+            {isAdmin ? <Link to="/contractors">New sub contractor</Link> : <span>New sub contractor</span>}
           </Button>
           {counts.overdue > 0 && (
             <button
@@ -164,7 +168,7 @@ function Dashboard() {
         </div>
 
         {rows.length === 0 ? (
-          <EmptyState hasAny={enquiries.length > 0} />
+          <EmptyState hasAny={enquiries.length > 0} isAdmin={isAdmin} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -246,7 +250,7 @@ function Dashboard() {
   );
 }
 
-function EmptyState({ hasAny }: { hasAny: boolean }) {
+function EmptyState({ hasAny, isAdmin }: { hasAny: boolean; isAdmin: boolean }) {
   return (
     <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
       <p className="text-sm font-medium">
@@ -258,8 +262,18 @@ function EmptyState({ hasAny }: { hasAny: boolean }) {
           : "When an enquiry lands in Outlook, add it here to start the deadline clock."}
       </p>
       {!hasAny && (
-        <Button asChild variant="signal" size="sm" className="mt-2">
-          <Link to="/enquiries/new">Add the first enquiry</Link>
+        <Button
+          asChild={isAdmin}
+          variant="signal"
+          size="sm"
+          className="mt-2"
+          disabled={!isAdmin}
+        >
+          {isAdmin ? (
+            <Link to="/enquiries/new">Add the first enquiry</Link>
+          ) : (
+            <span>Add the first enquiry</span>
+          )}
         </Button>
       )}
     </div>

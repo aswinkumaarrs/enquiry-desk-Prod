@@ -69,9 +69,9 @@ function AuthPage() {
           </h1>
           <div className="space-y-2 border-t border-rule pt-6">
             {[
-              ["ENQ-2611-104", "Cooling tower refurb", "1d 6h left", "text-urgent"],
-              ["ENQ-2611-097", "Fire suppression — Plant 3", "4d 2h left", "text-soon"],
-              ["ENQ-2610-088", "Substation civil works", "12d 0h left", "text-ok"],
+              ["ENQ-2611-104", "CPQ", "1d 6h left", "text-urgent"],
+              ["ENQ-2611-097", "Royal Hospital", "4d 2h left", "text-soon"],
+              ["ENQ-2610-088", "Scientific Pharmacy", "12d 0h left", "text-ok"],
             ].map(([ref, title, left, cls]) => (
               <div key={ref} className="flex items-center gap-4 text-sm">
                 <span className="tabular w-28 text-xs text-muted-foreground">{ref}</span>
